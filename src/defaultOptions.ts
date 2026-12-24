@@ -74,10 +74,10 @@ export const defaultOptions = {
   inventoryNotes: true as boolean,
   inventoryPlaceholders: false,
   inventoryPlayerModel: true,
-  modsSupport: false,
+  modsSupport: true,
   modsAutoUpdate: 'check' as 'check' | 'never' | 'always',
   modsUpdatePeriodCheck: 24, // hours
-  preventBackgroundTimeoutKick: false,
+  preventBackgroundTimeoutKick: true,
   preventSleep: false,
   debugContro: false,
   debugChatScroll: false,
@@ -103,7 +103,7 @@ export const defaultOptions = {
   localServerOptions: {
     gameMode: 1
   } as any,
-  saveLoginPassword: 'prompt' as 'prompt' | 'never' | 'always',
+  saveLoginPassword: 'never' as 'prompt' | 'never' | 'always',
   preferLoadReadonly: false,
   experimentalClientSelfReload: false,
   remoteSoundsSupport: false,
