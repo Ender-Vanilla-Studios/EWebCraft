@@ -70,7 +70,7 @@ export const defaultOptions = {
   // todo ui setting, maybe enable by default?
   /** keep the loading screen (with its progress bar) until the chunks around the player are loaded; 'sp-only' = only in singleplayer */
   waitForChunksRender: 'sp-only' as 'sp-only' | boolean,
-  inventoryJei: true as boolean | Array<'creative' | 'survival' | 'adventure' | 'spectator'>,
+  inventoryJei: false, //true as boolean | Array<'creative' | 'survival' | 'adventure' | 'spectator'>,
   inventoryNotes: true as boolean,
   inventoryPlaceholders: false,
   inventoryPlayerModel: true,
@@ -78,7 +78,7 @@ export const defaultOptions = {
   modsAutoUpdate: 'check' as 'check' | 'never' | 'always',
   modsUpdatePeriodCheck: 24, // hours
   preventBackgroundTimeoutKick: true,
-  preventSleep: false,
+  preventSleep: true,
   debugContro: false,
   debugChatScroll: false,
   chatVanillaRestrictions: true,
@@ -99,7 +99,7 @@ export const defaultOptions = {
   excludeCommunicationDebugEvents: [] as string[],
   preventDevReloadWhilePlaying: false,
   /** anonymous frame rate / stutter / device numbers for servers that ask for them (the play.mcraft.fun proxy), see core/perfStats */
-  sendPerfData: true,
+  sendPerfData: false,
   localServerOptions: {
     gameMode: 1
   } as any,
@@ -143,6 +143,15 @@ export const defaultOptions = {
   voicePlayerSettings: {} as Record<string, { volume: number, muted: boolean }>,
   /** Not exposed in any settings UI yet. False: hold the keybind to talk. True: pressing it toggles the mic on/off. */
   voiceOpenMic: false,
+
+
+  //RENDER!!
+  vanillaLook: true,
+  wavingGrass: false,
+  colorGrading: 'off' as const,
+  highlightBlockColor: 'classic' as const,
+  vignette: true,
+  vrSupport: false,
 }
 
 function getDefaultTouchControlsPositions () {
