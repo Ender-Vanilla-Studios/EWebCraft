@@ -57,7 +57,7 @@ export default function MenuPanorama () {
       camera.rotation.y = -spin
       camera.rotation.x = Math.sin(spin * 0.3) * 0.05
 
-      renderer.render(scene, camera)
+      ;(window as any).renderer?.render(scene, camera)
       animationFrameId = requestAnimationFrame(animate)
     }
 
