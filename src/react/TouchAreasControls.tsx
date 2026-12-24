@@ -217,65 +217,65 @@ export default ({ setupActive, closeButtonsSetup, foregroundGameActive }: Props)
         />
       </div>
     )}
-    {touchMovementType === 'modern' && (
-      <div
-        className='movement_joystick_outer'
-        ref={joystickOuter}
-        style={{
-          display: pointer || setupActive ? 'flex' : 'none',
-          borderRadius: '50%',
-          width: touchControlsSize.joystick,
-          height: touchControlsSize.joystick,
-          border: '2px solid rgba(0, 0, 0, 0.5)',
-          backgroundColor: 'rgba(255, 255, 255, 0.5)',
-          position: 'fixed',
-          justifyContent: 'center',
-          alignItems: 'center',
-          translate: '-50% -50%',
-          ...(setupActive ? {
-            left: '20%',
-            top: '50%',
-            cursor: 'pointer',
-            ...(selectedButton === 'joystick' ? {
-              border: '2px solid white',
-            } : {}),
-          } : pointer ? (() => {
-            const { width, height } = getGameViewportSize()
-            return {
-              left: `${pointer.x / width * 100}%`,
-              top: `${pointer.y / height * 100}%`
-            }
-          })() : {}),
-        }}
-        onClick={() => {
-          if (setupActive) {
-            setSelectedButton('joystick')
-          }
-        }}
-      >
-        <div
-          className='movement_joystick_inner'
-          style={{
-            borderRadius: '50%',
-            width: touchControlsSize.joystick * 0.35,
-            height: touchControlsSize.joystick * 0.35,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            position: 'absolute',
-          }}
-          ref={joystickInner}
-        />
-      </div>
-    )}
-    {touchMovementType === 'modern' && (
-      <>
-        <div {...buttonProps('sneak')}>
-          <PixelartIcon iconName='arrow-down' />
-        </div>
-        <div {...buttonProps('jump')}>
-          <PixelartIcon iconName='arrow-up' />
-        </div>
-      </>
-    )}
+    {/*{touchMovementType === 'modern' && (*/}
+    {/*  <div*/}
+    {/*    className='movement_joystick_outer'*/}
+    {/*    ref={joystickOuter}*/}
+    {/*    style={{*/}
+    {/*      display: pointer || setupActive ? 'flex' : 'none',*/}
+    {/*      borderRadius: '50%',*/}
+    {/*      width: touchControlsSize.joystick,*/}
+    {/*      height: touchControlsSize.joystick,*/}
+    {/*      border: '2px solid rgba(0, 0, 0, 0.5)',*/}
+    {/*      backgroundColor: 'rgba(255, 255, 255, 0.5)',*/}
+    {/*      position: 'fixed',*/}
+    {/*      justifyContent: 'center',*/}
+    {/*      alignItems: 'center',*/}
+    {/*      translate: '-50% -50%',*/}
+    {/*      ...(setupActive ? {*/}
+    {/*        left: '20%',*/}
+    {/*        top: '50%',*/}
+    {/*        cursor: 'pointer',*/}
+    {/*        ...(selectedButton === 'joystick' ? {*/}
+    {/*          border: '2px solid white',*/}
+    {/*        } : {}),*/}
+    {/*      } : pointer ? (() => {*/}
+    {/*        const { width, height } = getGameViewportSize()*/}
+    {/*        return {*/}
+    {/*          left: `${pointer.x / width * 100}%`,*/}
+    {/*          top: `${pointer.y / height * 100}%`*/}
+    {/*        }*/}
+    {/*      })() : {}),*/}
+    {/*    }}*/}
+    {/*    onClick={() => {*/}
+    {/*      if (setupActive) {*/}
+    {/*        setSelectedButton('joystick')*/}
+    {/*      }*/}
+    {/*    }}*/}
+    {/*  >*/}
+    {/*    <div*/}
+    {/*      className='movement_joystick_inner'*/}
+    {/*      style={{*/}
+    {/*        borderRadius: '50%',*/}
+    {/*        width: touchControlsSize.joystick * 0.35,*/}
+    {/*        height: touchControlsSize.joystick * 0.35,*/}
+    {/*        backgroundColor: 'rgba(0, 0, 0, 0.5)',*/}
+    {/*        position: 'absolute',*/}
+    {/*      }}*/}
+    {/*      ref={joystickInner}*/}
+    {/*    />*/}
+    {/*  </div>*/}
+    {/*)}*/}
+    {/*{touchMovementType === 'modern' && (*/}
+    {/*  <>*/}
+    {/*    <div {...buttonProps('sneak')}>*/}
+    {/*      <PixelartIcon iconName='arrow-down' />*/}
+    {/*    </div>*/}
+    {/*    <div {...buttonProps('jump')}>*/}
+    {/*      <PixelartIcon iconName='arrow-up' />*/}
+    {/*    </div>*/}
+    {/*  </>*/}
+    {/*)}*/}
     {touchInteractionType === 'buttons' && (
       <>
         <div {...buttonProps('action')}>
