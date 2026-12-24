@@ -20,6 +20,7 @@ import useLongPress from './useLongPress'
 import PauseLinkButtons from './PauseLinkButtons'
 import CreditsBookButton from './CreditsBookButton'
 import { withInjectableUi } from './extendableSystem'
+import MenuPanorama from './MenuPanorama'
 
 type Action = (e: React.MouseEvent<HTMLButtonElement>) => void
 
@@ -144,6 +145,7 @@ const MainMenuBase = ({
 
   return (
     <div className={styles.root}>
+      <MenuPanorama />
       <div className={styles['game-title']}>
         <div className={styles.minecraft}>
           <div className={styles.edition} />

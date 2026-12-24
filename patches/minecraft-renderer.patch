@@ -1,0 +1,72 @@
+diff --git a/src/three/menuBackground/classic.ts b/src/three/menuBackground/classic.ts
+index 723dbb5d47afde5be23a709baee2dd8d98781fdb..432abbf9936ff7b277aa3a2696d0432705b9c384 100644
+--- a/src/three/menuBackground/classic.ts
++++ b/src/three/menuBackground/classic.ts
+@@ -66,38 +66,37 @@ export class ClassicMenuBackground implements MenuBackgroundView {
+   }
+ 
+   private buildCubemap() {
+-    const panorGeo = new THREE.BoxGeometry(1000, 1000, 1000)
+-    const panorMaterials: THREE.MeshBasicMaterial[] = []
+-
+-    for (const file of panoramaFiles) {
+-      const load = async () => {
+-        const url = menuBackgroundAssetUrl('background', isChristmas ? 'christmas' : '', file)
+-        const bitmap = await loadImageFromUrl(url)
+-        const texture = loadThreeJsTextureFromBitmap(bitmap)
+-
+-        texture.matrixAutoUpdate = false
+-        texture.matrix.set(-1, 0, 1, 0, 1, 0, 0, 0, 1)
+-        texture.wrapS = THREE.ClampToEdgeWrapping
+-        texture.wrapT = THREE.ClampToEdgeWrapping
+-        texture.minFilter = THREE.LinearFilter
+-        texture.magFilter = THREE.LinearFilter
+-
+-        const material = new THREE.MeshBasicMaterial({
+-          map: texture,
+-          transparent: true,
+-          side: THREE.DoubleSide,
+-          depthWrite: false,
+-          opacity: 0
+-        })
+-
+-        this.startTimes.set(material, Date.now())
+-        panorMaterials.push(material)
+-      }
++      const panorGeo = new THREE.BoxGeometry(1000, 1000, 1000)
++      const panorMaterials: THREE.MeshBasicMaterial[] = panoramaFiles.map(() => new THREE.MeshBasicMaterial({
++        transparent: true,
++        side: THREE.DoubleSide,
++        depthWrite: false,
++        opacity: 0
++      }))
++
++      panoramaFiles.forEach((file, index) => {
++        const load = async () => {
++          const url = menuBackgroundAssetUrl('background', isChristmas ? 'christmas' : '', file)
++          const bitmap = await loadImageFromUrl(url)
++          const texture = loadThreeJsTextureFromBitmap(bitmap)
++
++          texture.matrixAutoUpdate = false
++          texture.matrix.set(-1, 0, 1, 0, 1, 0, 0, 0, 1)
++          texture.wrapS = THREE.ClampToEdgeWrapping
++          texture.wrapT = THREE.ClampToEdgeWrapping
++          texture.minFilter = THREE.LinearFilter
++          texture.magFilter = THREE.LinearFilter
++
++          const material = panorMaterials[index]
++          material.map = texture
++          material.needsUpdate = true
++          this.startTimes.set(material, Date.now())
++        }
+ 
+-      void load().catch(err => {
+-        console.warn('[ClassicMenuBackground] Failed to load panorama face:', file, err)
++        void load().catch(err => {
++          console.warn('[ClassicMenuBackground] Failed to load panorama face:', file, err)
++        })
+       })
+-    }
+ 
+     const panoramaBox = new THREE.Mesh(panorGeo, panorMaterials)
+     panoramaBox.onBeforeRender = () => {
