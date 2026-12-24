@@ -8,47 +8,28 @@
     "https://proxy3.mcraft.fun",
     "https://pwc.koyeb.app"
   ],
-  "mapsProvider": "https://maps.mcraft.fun/",
+  "mapsProvider": "",
   "skinTexturesProxy": "",
   "p2pRelayServer": "wss://p2p.mcraft.fun",
-  "promoteServers": [
-    {
-      "ip": "wss://play.mcraft.fun"
-    },
-    {
-      "ip": "wss://play.webmc.fun",
-      "name": "WebMC"
-    },
-    {
-      "ip": "wss://ws.fuchsmc.net"
-    },
-    {
-      "ip": "wss://play2.mcraft.fun",
-      "description": "Mirror for play.mcraft.fun"
-    },
-    {
-      "ip": "wss://play3.mcraft.fun",
-      "description": "Mirror for play.mcraft.fun"
-    },
-    {
-      "ip": "wss://play-creative.mcraft.fun",
-      "description": "Might be available soon, stay tuned!"
-    }
-  ],
-  "rightSideText": "A Minecraft client clone in the browser!",
+  "promoteServers": [],
+  "rightSideText": "EWebCraft — Browser Voxel Client",
   "splashText": "Mind the bugs and have fun!",
   "splashTextFallback": "Welcome!",
   "pauseLinks": [
     [
       {
-        "type": "github"
+        "type": "url",
+        "text": "Ender Vanilla",
+        "url": "https://ender-vanilla.cc"
       },
       {
-        "type": "discord"
+        "type": "url",
+        "text": "GitHub",
+        "url": "https://github.com/Ender-Vanilla-Studios/EWebCraft"
       }
     ]
   ],
-  "defaultUsername": "mcrafter{0-9999}",
+  "defaultUsername": "Player{0-9999}",
   "mobileButtons": [
     {
       "action": "general.selectItem",
@@ -76,5 +57,10 @@
       "actionHold": "",
       "label": ""
     }
-  ]
+  ],
+  "defaultSettings": {
+    "menuBackgroundMode": "classic",
+    "renderDistance": 9,
+    "fov": 90
+  }
 }
