@@ -16,7 +16,7 @@ const isIosDevice = typeof navigator !== 'undefined' &&
 const lowEndDevice = isWeakMobileGpu(detectGpuRenderer())
 
 export const defaultOptions = {
-  renderDistance: lowEndDevice ? 2 : 3,
+  renderDistance: lowEndDevice ? 5 : 9,
   closeConfirmation: true,
   autoFullScreen: false,
   mouseRawInput: true,
@@ -50,6 +50,10 @@ export const defaultOptions = {
   debugLogNotFrequentPackets: false,
   unimplementedContainers: false,
   ...RENDERER_DEFAULT_OPTIONS,
+
+  menuBackgroundMode: 'classic' as 'classic' | 'v2',
+  fov: 90,
+
   /** keeping the frame for screenshots (F2) costs GPU work; iPhones and iPads skip it by default (Render > Advanced: Screenshot Buffer) */
   preserveDrawingBuffer: !isIosDevice,
   enabledResourcepack: null as string | null,

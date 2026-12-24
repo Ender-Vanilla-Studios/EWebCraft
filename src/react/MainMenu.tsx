@@ -164,7 +164,7 @@ const MainMenuBase = ({
         </ButtonWithTooltip>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <ButtonWithTooltip
-            style={{ width: 150 }}
+            style={{ width: 176 }}
             {...singleplayerLongPress}
             data-test-id='singleplayer-button'
             disabled={!singleplayerAvailable}
@@ -177,13 +177,13 @@ const MainMenuBase = ({
             Singleplayer
           </ButtonWithTooltip>
 
-          <ButtonWithTooltip
-            disabled={!mapsProvider}
-            // className={styles['maps-provider']}
-            icon={pixelartIcons.map}
-            initialTooltip={{ content: 'Explore maps to play from provider!', placement: 'top-start' }}
-            onClick={() => mapsProvider && openURL(httpsRegex.test(mapsProvider) ? mapsProvider : 'https://' + mapsProvider, false)}
-          />
+          {/*<ButtonWithTooltip*/}
+          {/*  disabled={!mapsProvider}*/}
+          {/*  // className={styles['maps-provider']}*/}
+          {/*  icon={pixelartIcons.map}*/}
+          {/*  initialTooltip={{ content: 'Explore maps to play from provider!', placement: 'top-start' }}*/}
+          {/*  onClick={() => mapsProvider && openURL(httpsRegex.test(mapsProvider) ? mapsProvider : 'https://' + mapsProvider, false)}*/}
+          {/*/>*/}
 
           <ButtonWithTooltip
             data-test-id='select-file-folder'

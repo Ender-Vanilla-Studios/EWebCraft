@@ -223,9 +223,9 @@ const appConfig = defineConfig({
     },
     server: {
         // strictPort: true,
-        // publicDir: {
-        //     name: 'assets',
-        // },
+        publicDir: {
+            name: 'assets',
+        },
         proxy: {
             '/api': 'http://localhost:8080',
         },

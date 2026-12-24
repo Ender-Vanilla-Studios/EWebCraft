@@ -1,6 +1,6 @@
 {
-    "name": "Minecraft Web Client",
-    "short_name": "Minecraft Web Client",
+    "name": "EWebCraft",
+    "short_name": "EWebCraft",
     "scope": "./",
     "start_url": "./",
     "icons": [
