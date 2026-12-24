@@ -12,6 +12,7 @@ import { hadModsActivated } from '../clientMods'
 import MainMenu from './MainMenu'
 import { withInjectableUi } from './extendableSystem'
 import { knownNoLocalWorlds } from './SingleplayerProvider'
+import MenuPanorama from "./MenuPanorama";
 
 const isMainMenu = () => {
   return activeModalStack.length === 0 && !miscUiState.gameLoaded
@@ -123,6 +124,9 @@ const MainMenuRenderAppBase = () => {
   }
 
   return (
+  <>
+    {!gameLoaded && fsReady && hadModsActivatedState && <MenuPanorama />}
+
     <AnimatePresence>
       {!noDisplay && (
         <motion.div
@@ -170,6 +174,7 @@ const MainMenuRenderAppBase = () => {
         </motion.div>
       )}
     </AnimatePresence>
+  </>
   )
 }
 
