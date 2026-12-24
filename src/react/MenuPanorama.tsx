@@ -1,12 +1,14 @@
 import React, { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
-import p0 from '../../assets/background/panorama_0.webp'
-import p1 from '../../assets/background/panorama_1.webp'
-import p2 from '../../assets/background/panorama_2.webp'
-import p3 from '../../assets/background/panorama_3.webp'
-import p4 from '../../assets/background/panorama_4.webp'
-import p5 from '../../assets/background/panorama_5.webp'
+const urls = [
+  'background/panorama_3.webp',
+  'background/panorama_1.webp',
+  'background/panorama_4.webp',
+  'background/panorama_5.webp',
+  'background/panorama_0.webp',
+  'background/panorama_2.webp',
+]
 
 export default function MenuPanorama () {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -20,7 +22,6 @@ export default function MenuPanorama () {
     camera.rotation.order = 'YXZ'
 
     const loader = new THREE.TextureLoader()
-    const urls = [p3, p1, p4, p5, p0, p2]
 
     const textures: THREE.Texture[] = []
     const materials: THREE.MeshBasicMaterial[] = []
