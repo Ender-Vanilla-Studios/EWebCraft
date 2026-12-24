@@ -57,10 +57,5 @@
       "actionHold": "",
       "label": ""
     }
-  ],
-  "defaultSettings": {
-    "menuBackgroundMode": "classic",
-    "renderDistance": 9,
-    "fov": 90
-  }
+  ]
 }
