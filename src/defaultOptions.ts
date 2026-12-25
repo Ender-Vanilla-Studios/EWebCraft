@@ -8,19 +8,6 @@ import { detectGpuRenderer, isWeakMobileGpu } from 'minecraft-renderer/src/graph
 const isIosDevice = typeof navigator !== 'undefined' &&
   (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 
-const isPwa = typeof window !== 'undefined' && (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: fullscreen)').matches ||
-    (window.navigator as any).standalone === true // для iOS Safari PWA
-)
-
-const isMobileDevice = typeof navigator !== 'undefined' && (
-    isIosDevice ||
-    /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-)
-
-const isMobilePwa = isPwa && isMobileDevice
-
 /**
  * Low-end phones (weak mobile GPU, and a weak CPU with it) start at render distance 2. Replay of a real play.mcraft.fun walk on a
  * Mali-G57 phone (60 FPS cap): render distance 3 had ~30 frames over 50 ms per minute and a hitch in a quarter of all seconds, render
@@ -31,7 +18,7 @@ const lowEndDevice = isWeakMobileGpu(detectGpuRenderer())
 export const defaultOptions = {
   renderDistance: lowEndDevice ? 5 : 9,
   closeConfirmation: true,
-  autoFullScreen: isMobilePwa, //false,
+  autoFullScreen: false,
   mouseRawInput: true,
   autoExitFullscreen: false,
   localUsername: 'wanderer',
