@@ -4,6 +4,10 @@ import {
 } from 'minecraft-renderer/src/graphicsBackend/rendererDefaultOptions'
 import { detectGpuRenderer, isWeakMobileGpu } from 'minecraft-renderer/src/graphicsBackend/gpuTier'
 
+/** iPhone / iPad (an iPad asks for the desktop site and calls itself a Mac, but has a touch screen) */
+const isIosDevice = typeof navigator !== 'undefined' &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+
 const isPwa = typeof window !== 'undefined' && (
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
@@ -16,11 +20,6 @@ const isMobileDevice = typeof navigator !== 'undefined' && (
 )
 
 const isMobilePwa = isPwa && isMobileDevice
-
-
-/** iPhone / iPad (an iPad asks for the desktop site and calls itself a Mac, but has a touch screen) */
-const isIosDevice = typeof navigator !== 'undefined' &&
-  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 
 /**
  * Low-end phones (weak mobile GPU, and a weak CPU with it) start at render distance 2. Replay of a real play.mcraft.fun walk on a
