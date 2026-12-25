@@ -101,7 +101,7 @@ export const defaultOptions = {
   /** anonymous frame rate / stutter / device numbers for servers that ask for them (the play.mcraft.fun proxy), see core/perfStats */
   sendPerfData: false,
   localServerOptions: {
-    gameMode: 1
+    gameMode: 0
   } as any,
   saveLoginPassword: 'never' as 'prompt' | 'never' | 'always',
   preferLoadReadonly: false,
@@ -134,7 +134,7 @@ export const defaultOptions = {
 
   // voice chat
   /** Whether to join voice chat when a server offers it. */
-  voiceChatEnabled: true,
+  voiceChatEnabled: false,
   /** Set once the user has answered the first-time voice chat prompt. */
   voiceChatConsented: false,
   voiceMasterVolume: 1,
@@ -152,6 +152,8 @@ export const defaultOptions = {
   highlightBlockColor: 'classic' as const,
   vignette: true,
   vrSupport: false,
+  backgroundRendering: '5fps' as const,
+  sunShadows: 'off' as const,
 }
 
 function getDefaultTouchControlsPositions () {

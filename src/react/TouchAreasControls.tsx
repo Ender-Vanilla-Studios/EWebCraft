@@ -1,4 +1,5 @@
 import { CSSProperties, PointerEvent, useEffect, useRef, useState } from 'react'
+import { css } from '@emotion/css'
 import { proxy, ref, useSnapshot } from 'valtio'
 import activatableItemsMobile from 'mineflayer-mouse/dist/activatableItemsMobile'
 import { contro } from '../controls'
@@ -6,7 +7,24 @@ import { options } from '../optionsStorage'
 import PixelartIcon from './PixelartIcon'
 import Button from './Button'
 import Slider from './Slider'
-import { getGameViewportSize } from './utils'
+// @ts-ignore
+import joystickFrame from '/assets/touch/joystick_frame.png'
+// @ts-ignore
+import joystickKnob from '/assets/touch/joystick_knob.png'
+// @ts-ignore
+import jumpImg from '/assets/touch/jump.png'
+// @ts-ignore
+import jumpPressedImg from '/assets/touch/jump_pressed.png'
+// @ts-ignore
+import sneakImg from '/assets/touch/sneak.png'
+// @ts-ignore
+import sneakPressedImg from '/assets/touch/sneak_pressed.png'
+// @ts-ignore
+import sprintImg from '/assets/touch/sprint.png'
+// @ts-ignore
+import sprintPressedImg from '/assets/touch/sprint_pressed.png'
+import {getGameViewportSize} from "./utils";
+
 
 export type ButtonName = 'action' | 'sneak' | 'break' | 'jump'
 
@@ -24,6 +42,7 @@ export const joystickPointer = proxy({
 })
 
 export const handleMovementStickDelta = (e?: { clientX, clientY }) => {
+  if (!joystickPointer.joystickInner) return
   const max = 32
   let x = 0
   let y = 0
@@ -55,6 +74,261 @@ type Props = {
 
 const Z_INDEX_INTERACTIBLE = 8
 
+function BedrockRightButtons({
+                               setupActive,
+                               selectedButton,
+                               savedPositions,
+                               makeDraggable,
+                             }: {
+  setupActive: boolean
+  selectedButton: any
+  savedPositions: Record<string, [number, number] | undefined>
+  makeDraggable: (name: string) => any
+}) {
+
+  const {touchControlsSize} = useSnapshot(options)
+  const jumpSize = touchControlsSize.jump || 36
+  const sneakSize = touchControlsSize.sneak || 36
+  const sprintSize = (touchControlsSize as any).sprint || 36
+
+  const baseSize = Math.max(jumpSize, sneakSize)
+  const gap = Math.round(baseSize * 0.2)
+  const rightBase = Math.round(baseSize * 0.45)
+  const bottomBase = Math.round(baseSize * 1.15)
+
+  const [jumpPressed, setJumpPressed] = useState(false)
+  const [sneakActive, setSneakActive] = useState(false)
+  const [sprintActive, setSprintActive] = useState(false)
+
+
+  useEffect(() => {
+    if (!sprintActive) return
+    let wasMoving = false
+    const timer = setInterval(() => {
+      if (!bot) return
+      if (bot.controlState.forward) {
+        wasMoving = true
+      } else if (wasMoving) {
+        setSprintActive(false)
+        contro.pressedKeyOrButtonChanged({ code: 'ControlLeft' }, false)
+      }
+    }, 100)
+    return () => clearInterval(timer)
+  }, [sprintActive])
+
+
+
+  const handleJump = (pressed: boolean) => (e: React.PointerEvent) => {
+    e.stopPropagation()
+    setJumpPressed(pressed)
+    if (!bot) return
+    contro.pressedKeyOrButtonChanged({code: 'Space'}, pressed)
+  }
+
+  const toggleSneak = (e: React.PointerEvent) => {
+    e.stopPropagation()
+    const next = !sneakActive
+    setSneakActive(next)
+    if (!bot) return
+    contro.pressedKeyOrButtonChanged({code: 'ShiftLeft'}, next)
+  }
+
+  const toggleSprint = (e: React.PointerEvent) => {
+    e.stopPropagation()
+    const next = !sprintActive
+    setSprintActive(next)
+    if (!bot) return
+    contro.pressedKeyOrButtonChanged({code: 'ControlLeft'}, next)
+  }
+
+  const btnStyle = (img: string, btnW: number, right: number, bottom: number, name: string) => {
+    const custom = savedPositions.sprint ? savedPositions[name] : undefined
+    return css`
+      position: fixed;
+      left: ${custom ? `${custom[0]}%` : 'auto'};
+      top: ${custom ? `${custom[1]}%` : 'auto'};
+      right: ${custom ? 'auto' : `calc(${right}px + env(safe-area-inset-right, 0px))`};
+      bottom: ${custom ? 'auto' : `calc(${bottom}px + env(safe-area-inset-bottom, 0px))`};
+      width: ${btnW}px;
+
+      height: ${btnW}px;
+      background-image: url('${img}');
+      background-size: 100% 100%;
+      image-rendering: pixelated;
+      touch-action: none;
+      user-select: none;
+      pointer-events: auto;
+      z-index: ${Z_INDEX_INTERACTIBLE};
+      outline: ${setupActive && selectedButton === name ? '2px solid white' : 'none'};
+    `
+  }
+
+  return (
+      <>
+        {/* Прыжок */}
+        <div
+            {...(setupActive ? makeDraggable('jump') : {
+              onPointerDown: handleJump(true),
+              onPointerUp: handleJump(false),
+              onPointerLeave: handleJump(false),
+              onPointerCancel: handleJump(false),
+            })}
+            className={btnStyle(jumpPressed ? jumpPressedImg : jumpImg, jumpSize, rightBase, bottomBase + sneakSize + gap, 'jump')}
+        />
+
+        {/* Приседание */}
+        <div
+            {...(setupActive ? makeDraggable('sneak') : {
+              onPointerDown: toggleSneak,
+            })}
+            className={btnStyle(sneakActive ? sneakPressedImg : sneakImg, sneakSize, rightBase, bottomBase, 'sneak')}
+        />
+
+        {/* Ускорение / Спринт */}
+        <div
+            {...(setupActive ? makeDraggable('sprint') : {
+              onPointerDown: toggleSprint,
+            })}
+            className={btnStyle(
+                sprintActive ? sprintPressedImg : sprintImg,
+                sprintSize,
+                rightBase + baseSize + gap,
+                bottomBase + Math.round((sneakSize + gap) * 0.5),
+                'sprint'
+            )}
+        />
+      </>
+  )
+}
+
+
+function BedrockJoystick({
+                           setupActive,
+                           selectedButton,
+                           savedPos,
+                           dragProps,
+                         }: {
+  setupActive: boolean
+  selectedButton: any
+  savedPos?: [number, number]
+  dragProps: any
+}) {
+
+    const { touchControlsSize } = useSnapshot(options)
+    const size = Math.round((touchControlsSize.joystick || 65) * 1.45) // при дефолте 65 будет ~94px
+    const knobSize = Math.round(size * 0.42)
+
+
+    const maxOffset = Math.round(size * 0.44)              // ползунок слегка выходит за рамку как в Bedrock
+  const deadzone = Math.round(size * 0.1)                // мёртвая зона (10% от размера)
+
+  const leftOffset = Math.round(size * 0.22)
+  const bottomOffset = Math.round(size * 0.35)
+
+
+  const [pos, setPos] = useState({ x: 0, y: 0 })
+  const pointerId = useRef<number | null>(null)
+  const center = useRef({ x: 0, y: 0 })
+  const keys = useRef({ KeyW: false, KeyS: false, KeyA: false, KeyD: false, ControlLeft: false })
+
+  const setKey = (code: keyof typeof keys.current, active: boolean) => {
+    if (keys.current[code] !== active) {
+      keys.current[code] = active
+      contro.pressedKeyOrButtonChanged({ code }, active)
+    }
+  }
+
+  const updateMovement = (dx: number, dy: number) => {
+    if (!bot) return
+    setKey('KeyW', dy < -deadzone)
+    setKey('KeyS', dy > deadzone)
+    setKey('KeyA', dx < -deadzone)
+    setKey('KeyD', dx > deadzone)
+    if (dy < -maxOffset * 0.72) {
+      setKey('ControlLeft', true)
+    }
+  }
+
+
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (setupActive || pointerId.current !== null) return
+
+
+    e.stopPropagation()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointerId.current = e.pointerId
+    const rect = e.currentTarget.getBoundingClientRect()
+    center.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+    onPointerMove(e)
+  }
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerId.current !== e.pointerId) return
+    e.stopPropagation()
+    const x = Math.max(-maxOffset, Math.min(maxOffset, e.clientX - center.current.x))
+    const y = Math.max(-maxOffset, Math.min(maxOffset, e.clientY - center.current.y))
+    setPos({ x, y })
+    updateMovement(x, y)
+  }
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerId.current !== e.pointerId) return
+    pointerId.current = null
+    setPos({ x: 0, y: 0 })
+    if (!bot) return
+        ;(['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ControlLeft'] as const).forEach((k) => setKey(k, false))
+  }
+
+  return (
+      <div
+          {...(setupActive ? dragProps : {
+            onPointerDown,
+            onPointerMove,
+            onPointerUp,
+            onPointerCancel: onPointerUp,
+          })}
+          className={css`
+            position: fixed;
+            left: ${savedPos ? `${savedPos[0]}%` : `calc(${leftOffset}px + env(safe-area-inset-left, 0px))`};
+            top: ${savedPos ? `${savedPos[1]}%` : 'auto'};
+            bottom: ${savedPos ? 'auto' : `calc(${bottomOffset}px + env(safe-area-inset-bottom, 0px))`};
+            width: ${size}px;
+
+            height: ${size}px;
+
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-image: url('${joystickFrame}');
+        background-size: 100% 100%;
+        image-rendering: pixelated;
+            touch-action: none;
+            user-select: none;
+            pointer-events: auto;
+            z-index: ${Z_INDEX_INTERACTIBLE};
+            outline: ${setupActive && selectedButton === 'joystick' ? '2px solid white' : 'none'};
+          `}
+
+
+      >
+        <div
+            style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
+            className={css`
+              width: ${knobSize}px;
+              height: ${knobSize}px;
+
+              background-image: url('${joystickKnob}');
+          background-size: 100% 100%;
+          image-rendering: pixelated;
+          pointer-events: none;
+        `}
+        />
+      </div>
+  )
+}
+
 export default ({ setupActive, closeButtonsSetup, foregroundGameActive }: Props) => {
   const bot = window.bot as typeof __type_bot | undefined
   const { touchControlsPositions, touchMovementType, touchInteractionType, touchControlsSize } = useSnapshot(options)
@@ -65,7 +339,39 @@ export default ({ setupActive, closeButtonsSetup, foregroundGameActive }: Props)
   const joystickInner = useRef<HTMLDivElement>(null)
 
   const { pointer } = useSnapshot(joystickPointer)
-  const newButtonPositions = { ...buttonsPositions }
+  const newButtonPositions = useRef<Record<string, [number, number]>>({ ...buttonsPositions }).current
+
+  const makeDraggable = (name: string) => {
+    let dragging = false
+    return {
+      onPointerDown (e: React.PointerEvent<HTMLDivElement>) {
+        if (!setupActive) return
+        e.stopPropagation()
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setSelectedButton(name as any)
+        dragging = true
+      },
+      onPointerMove (e: React.PointerEvent<HTMLDivElement>) {
+        if (!setupActive || !dragging) return
+        e.stopPropagation()
+        const elem = e.currentTarget
+        const { width, height } = getGameViewportSize()
+        const xPerc = Math.max(0, Math.min(95, ((e.clientX - elem.offsetWidth / 2) / width) * 100))
+        const yPerc = Math.max(0, Math.min(95, ((e.clientY - elem.offsetHeight / 2) / height) * 100))
+        elem.style.right = 'auto'
+        elem.style.bottom = 'auto'
+        elem.style.left = `${xPerc}%`
+        elem.style.top = `${yPerc}%`
+        newButtonPositions[name] = [xPerc, yPerc]
+      },
+      onPointerUp (e: React.PointerEvent<HTMLDivElement>) {
+        if (!setupActive) return
+        dragging = false
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      },
+    }
+  }
+
 
   const buttonProps = (name: ButtonName) => {
     let active = {
@@ -187,104 +493,65 @@ export default ({ setupActive, closeButtonsSetup, foregroundGameActive }: Props)
     }
   }
 
-  useEffect(() => {
-    joystickPointer.joystickInner = joystickInner.current && ref(joystickInner.current)
-    // todo antipattern
-  }, [foregroundGameActive])
+  // useEffect(() => {
+  //   joystickPointer.joystickInner = joystickInner.current && ref(joystickInner.current)
+  //   // todo antipattern
+  // }, [foregroundGameActive])
 
   if (!foregroundGameActive && !setupActive) return null
 
   return <div>
     {setupActive && (
-      <div style={{
-        position: 'fixed',
-        top: '0',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: Z_INDEX_INTERACTIBLE + 1,
-      }}>
-        <Slider
-          label={selectedButton ? `Size: ${selectedButton}` : 'Change button size'}
-          value={selectedButton ? touchControlsSize[selectedButton] : 32}
-          min={15}
-          max={100}
-          disabledReason={selectedButton ? undefined : 'Select a button first'}
-          updateValue={(value) => {
-            if (selectedButton) {
-              options.touchControlsSize[selectedButton] = value
-            }
-          }}
-        />
-      </div>
+        <div style={{
+          position: 'fixed',
+          top: '0',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: Z_INDEX_INTERACTIBLE + 1,
+        }}>
+          <Slider
+              label={selectedButton ? `Size: ${selectedButton}` : 'Change button size'}
+              value={selectedButton ? (touchControlsSize[selectedButton] ?? 36) : 32}
+              min={15}
+              max={100}
+              disabledReason={selectedButton ? undefined : 'Select a button first'}
+              updateValue={(value) => {
+                if (selectedButton) {
+                  options.touchControlsSize[selectedButton] = value
+                }
+              }}
+          />
+
+        </div>
     )}
-    {/*{touchMovementType === 'modern' && (*/}
-    {/*  <div*/}
-    {/*    className='movement_joystick_outer'*/}
-    {/*    ref={joystickOuter}*/}
-    {/*    style={{*/}
-    {/*      display: pointer || setupActive ? 'flex' : 'none',*/}
-    {/*      borderRadius: '50%',*/}
-    {/*      width: touchControlsSize.joystick,*/}
-    {/*      height: touchControlsSize.joystick,*/}
-    {/*      border: '2px solid rgba(0, 0, 0, 0.5)',*/}
-    {/*      backgroundColor: 'rgba(255, 255, 255, 0.5)',*/}
-    {/*      position: 'fixed',*/}
-    {/*      justifyContent: 'center',*/}
-    {/*      alignItems: 'center',*/}
-    {/*      translate: '-50% -50%',*/}
-    {/*      ...(setupActive ? {*/}
-    {/*        left: '20%',*/}
-    {/*        top: '50%',*/}
-    {/*        cursor: 'pointer',*/}
-    {/*        ...(selectedButton === 'joystick' ? {*/}
-    {/*          border: '2px solid white',*/}
-    {/*        } : {}),*/}
-    {/*      } : pointer ? (() => {*/}
-    {/*        const { width, height } = getGameViewportSize()*/}
-    {/*        return {*/}
-    {/*          left: `${pointer.x / width * 100}%`,*/}
-    {/*          top: `${pointer.y / height * 100}%`*/}
-    {/*        }*/}
-    {/*      })() : {}),*/}
-    {/*    }}*/}
-    {/*    onClick={() => {*/}
-    {/*      if (setupActive) {*/}
-    {/*        setSelectedButton('joystick')*/}
-    {/*      }*/}
-    {/*    }}*/}
-    {/*  >*/}
-    {/*    <div*/}
-    {/*      className='movement_joystick_inner'*/}
-    {/*      style={{*/}
-    {/*        borderRadius: '50%',*/}
-    {/*        width: touchControlsSize.joystick * 0.35,*/}
-    {/*        height: touchControlsSize.joystick * 0.35,*/}
-    {/*        backgroundColor: 'rgba(0, 0, 0, 0.5)',*/}
-    {/*        position: 'absolute',*/}
-    {/*      }}*/}
-    {/*      ref={joystickInner}*/}
-    {/*    />*/}
-    {/*  </div>*/}
-    {/*)}*/}
-    {/*{touchMovementType === 'modern' && (*/}
-    {/*  <>*/}
-    {/*    <div {...buttonProps('sneak')}>*/}
-    {/*      <PixelartIcon iconName='arrow-down' />*/}
-    {/*    </div>*/}
-    {/*    <div {...buttonProps('jump')}>*/}
-    {/*      <PixelartIcon iconName='arrow-up' />*/}
-    {/*    </div>*/}
-    {/*  </>*/}
-    {/*)}*/}
+    {touchMovementType === 'modern' && (
+        <>
+          <BedrockJoystick
+              setupActive={setupActive}
+              selectedButton={selectedButton}
+              savedPos={(buttonsPositions as any).joystick}
+              dragProps={makeDraggable('joystick')}
+          />
+          <BedrockRightButtons
+              setupActive={setupActive}
+              selectedButton={selectedButton}
+              savedPositions={buttonsPositions as any}
+              makeDraggable={makeDraggable}
+          />
+        </>
+    )}
+
+
+
     {touchInteractionType === 'buttons' && (
-      <>
-        <div {...buttonProps('action')}>
-          <PixelartIcon iconName='circle' />
-        </div>
-        <div {...buttonProps('break')}>
-          <MineIcon />
-        </div>
-      </>
+        <>
+          <div {...buttonProps('action')}>
+            <PixelartIcon iconName='circle' />
+          </div>
+          <div {...buttonProps('break')}>
+            <MineIcon />
+          </div>
+        </>
     )}
     {setupActive && <div style={{
       position: 'fixed',
@@ -300,7 +567,7 @@ export default ({ setupActive, closeButtonsSetup, foregroundGameActive }: Props)
       >Cancel
       </Button>
       <Button onClick={() => {
-        closeButtonsSetup(newButtonPositions)
+        closeButtonsSetup(newButtonPositions as any)
       }}
       >Apply
       </Button>
