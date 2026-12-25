@@ -41,30 +41,6 @@ export default function MenuPanorama () {
     const camera = new THREE.PerspectiveCamera(85, container.clientWidth / container.clientHeight, 0.1, 2000)
     camera.rotation.order = 'YXZ'
 
-    // const loader = new THREE.TextureLoader()
-    //
-    // const textures: THREE.Texture[] = []
-    // const materials: THREE.MeshBasicMaterial[] = []
-    //
-    // const geometry = new THREE.BoxGeometry(1000, 1000, 1000)
-    //
-    // urls.forEach((url) => {
-    //   const texture = loader.load(url)
-    //   texture.colorSpace = THREE.NoColorSpace
-    //   texture.repeat.x = -1
-    //   texture.offset.x = 1
-    //   textures.push(texture)
-    //
-    //   const material = new THREE.MeshBasicMaterial({
-    //     map: texture,
-    //     side: THREE.BackSide,
-    //   })
-    //   materials.push(material)
-    // })
-    //
-    // const mesh = new THREE.Mesh(geometry, materials)
-    // scene.add(mesh)
-
     const loader = new THREE.TextureLoader()
 
     const textures: THREE.Texture[] = []
@@ -109,7 +85,6 @@ export default function MenuPanorama () {
       const delta = Math.min((time - lastTime) / 1000, 0.1)
       lastTime = time
 
-      // Slower, smooth vanilla-like rotation speed
       spin += delta * 0.015
       camera.rotation.y = -spin
       camera.rotation.x = Math.sin(spin * 0.3) * 0.05
@@ -129,15 +104,6 @@ export default function MenuPanorama () {
     }
 
     window.addEventListener('resize', handleResize)
-
-    // return () => {
-    //   cancelAnimationFrame(animationFrameId)
-    //   window.removeEventListener('resize', handleResize)
-    //
-    //   geometry.dispose()
-    //   materials.forEach(m => m.dispose())
-    //   textures.forEach(t => t.dispose())
-    // }
 
     return () => {
       isDisposed = true
