@@ -32,20 +32,26 @@
   "defaultUsername": "Player{0-9999}",
   "mobileButtons": [
     {
-      "action": "general.selectItem",
-      "actionHold": "",
-      "label": "S"
-    },
-    {
-      "action": "general.debugOverlay",
-      "actionHold": "general.debugOverlayHelpMenu",
-      "label": "F3"
-    },
-    {
       "action": "general.playersList",
       "actionHold": "",
       "icon": "pixelarticons:users",
       "label": "TAB"
+    },
+    {
+      "action": "general.takeScreenshot",
+      "actionHold": "",
+      "icon": "pixelarticons:camera",
+      "label": "F2"
+    },
+    {
+      "action": "general.togglePerspective",
+      "actionHold": "",
+      "label": "F5"
+    },
+    {
+      "action": "general.selectItem",
+      "actionHold": "",
+      "label": "S"
     },
     {
       "action": "general.chat",
