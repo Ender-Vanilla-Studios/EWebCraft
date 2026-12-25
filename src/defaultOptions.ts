@@ -4,6 +4,20 @@ import {
 } from 'minecraft-renderer/src/graphicsBackend/rendererDefaultOptions'
 import { detectGpuRenderer, isWeakMobileGpu } from 'minecraft-renderer/src/graphicsBackend/gpuTier'
 
+const isPwa = typeof window !== 'undefined' && (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    (window.navigator as any).standalone === true // для iOS Safari PWA
+)
+
+const isMobileDevice = typeof navigator !== 'undefined' && (
+    isIosDevice ||
+    /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+)
+
+const isMobilePwa = isPwa && isMobileDevice
+
+
 /** iPhone / iPad (an iPad asks for the desktop site and calls itself a Mac, but has a touch screen) */
 const isIosDevice = typeof navigator !== 'undefined' &&
   (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
@@ -18,7 +32,7 @@ const lowEndDevice = isWeakMobileGpu(detectGpuRenderer())
 export const defaultOptions = {
   renderDistance: lowEndDevice ? 5 : 9,
   closeConfirmation: true,
-  autoFullScreen: false,
+  autoFullScreen: isMobilePwa, //false,
   mouseRawInput: true,
   autoExitFullscreen: false,
   localUsername: 'wanderer',
@@ -70,7 +84,7 @@ export const defaultOptions = {
   // todo ui setting, maybe enable by default?
   /** keep the loading screen (with its progress bar) until the chunks around the player are loaded; 'sp-only' = only in singleplayer */
   waitForChunksRender: 'sp-only' as 'sp-only' | boolean,
-  inventoryJei: false, //true as boolean | Array<'creative' | 'survival' | 'adventure' | 'spectator'>,
+  inventoryJei: true as boolean | Array<'creative' | 'survival' | 'adventure' | 'spectator'>,
   inventoryNotes: true as boolean,
   inventoryPlaceholders: false,
   inventoryPlayerModel: true,
