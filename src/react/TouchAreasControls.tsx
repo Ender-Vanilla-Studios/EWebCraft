@@ -141,7 +141,7 @@ function BedrockRightButtons({
     contro.pressedKeyOrButtonChanged({code: 'ControlLeft'}, next)
   }
 
-  const btnStyle = (img: string, btnW: number, right: number, bottom: number, name: string) => {
+  const btnStyle = (img: string, btnW: number, right: number, bottom: number, name: string, isActive: boolean) => {
     const custom = savedPositions.sprint ? savedPositions[name] : undefined
     return css`
       position: fixed;
@@ -150,7 +150,6 @@ function BedrockRightButtons({
       right: ${custom ? 'auto' : `calc(${right}px + env(safe-area-inset-right, 0px))`};
       bottom: ${custom ? 'auto' : `calc(${bottom}px + env(safe-area-inset-bottom, 0px))`};
       width: ${btnW}px;
-
       height: ${btnW}px;
       background-image: url('${img}');
       background-size: 100% 100%;
@@ -160,6 +159,8 @@ function BedrockRightButtons({
       pointer-events: auto;
       z-index: ${Z_INDEX_INTERACTIBLE};
       outline: ${setupActive && selectedButton === name ? '2px solid white' : 'none'};
+      opacity: ${setupActive || isActive ? 0.95 : 0.6};
+      transition: opacity 0.08s ease;
     `
   }
 
@@ -173,7 +174,7 @@ function BedrockRightButtons({
               onPointerLeave: handleJump(false),
               onPointerCancel: handleJump(false),
             })}
-            className={btnStyle(jumpPressed ? jumpPressedImg : jumpImg, jumpSize, rightBase, bottomBase + sneakSize + gap, 'jump')}
+            className={btnStyle(jumpPressed ? jumpPressedImg : jumpImg, jumpSize, rightBase, bottomBase + sneakSize + gap, 'jump', jumpPressed)}
         />
 
         {/* Приседание */}
@@ -181,7 +182,7 @@ function BedrockRightButtons({
             {...(setupActive ? makeDraggable('sneak') : {
               onPointerDown: toggleSneak,
             })}
-            className={btnStyle(sneakActive ? sneakPressedImg : sneakImg, sneakSize, rightBase, bottomBase, 'sneak')}
+            className={btnStyle(sneakActive ? sneakPressedImg : sneakImg, sneakSize, rightBase, bottomBase, 'sneak', sneakActive)}
         />
 
         {/* Ускорение / Спринт */}
@@ -194,7 +195,8 @@ function BedrockRightButtons({
                 sprintSize,
                 rightBase + baseSize + gap,
                 bottomBase + Math.round((sneakSize + gap) * 0.5),
-                'sprint'
+                'sprint',
+                sprintActive
             )}
         />
       </>
@@ -280,6 +282,8 @@ function BedrockJoystick({
         ;(['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ControlLeft'] as const).forEach((k) => setKey(k, false))
   }
 
+  const isTouched = pos.x !== 0 || pos.y !== 0
+
   return (
       <div
           {...(setupActive ? dragProps : {
@@ -294,24 +298,21 @@ function BedrockJoystick({
             top: ${savedPos ? `${savedPos[1]}%` : 'auto'};
             bottom: ${savedPos ? 'auto' : `calc(${bottomOffset}px + env(safe-area-inset-bottom, 0px))`};
             width: ${size}px;
-
             height: ${size}px;
-
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-image: url('${joystickFrame}');
-        background-size: 100% 100%;
-        image-rendering: pixelated;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: url('${joystickFrame}');
+            background-size: 100% 100%;
+            image-rendering: pixelated;
             touch-action: none;
             user-select: none;
             pointer-events: auto;
             z-index: ${Z_INDEX_INTERACTIBLE};
             outline: ${setupActive && selectedButton === 'joystick' ? '2px solid white' : 'none'};
+            opacity: ${setupActive || isTouched ? 0.9 : 0.6};
+            transition: opacity 0.1s ease;
           `}
-
-
       >
         <div
             style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
